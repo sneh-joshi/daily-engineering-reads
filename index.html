@@ -95,11 +95,15 @@ td{border-bottom:1px solid var(--rule);padding:6px 4px}
 .arc .st{border-bottom:1px solid var(--rule);padding:10px 0 2px}
 .arc .st h3{font-size:18px}
 .empty{color:var(--mut);padding:20px 0}
+.audio iframe{display:block;width:100%;height:152px;border:0;border-radius:12px;margin:4px 0 8px;background:var(--flap)}
+.audio .small a{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.bar .lsn{font-size:15px;padding:0 12px}
+.arc h4 a{font-weight:600;color:var(--acc);margin-left:10px}
 @media(max-width:900px){.fbot{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.fgrid{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0;margin-top:22px;border-top:2px solid var(--ink);padding-top:12px}}
 @media(max-width:420px){.bar .pg{display:none}.why{font-size:18px}.ears{font-size:12px}}
 </style></head><body>
-<nav class="bar" aria-label="Pages"><button type="button" id="prev" aria-label="Previous page">&#8249;</button><select id="jump" aria-label="Go to page"></select><span class="pg" id="pg"></span><span class="sp"></span><button type="button" id="next" aria-label="Next page">&#8250;</button></nav>
+<nav class="bar" aria-label="Pages"><button type="button" id="prev" aria-label="Previous page">&#8249;</button><select id="jump" aria-label="Go to page"></select><span class="pg" id="pg"></span><span class="sp"></span><button type="button" id="listen" class="lsn" aria-label="Listen to the audio edition">Listen</button><button type="button" id="next" aria-label="Next page">&#8250;</button></nav>
 <div class="wrap"><div id="book" aria-live="off"></div><button type="button" id="ear" aria-label="Turn to the next page" title="Turn the page"></button></div>
 <script>
 {
@@ -241,6 +245,8 @@ const WEEKLY=[
 {week:"2026-12-13",text:"A short week for the page, with posts from Monday to Friday. Serving AI at scale was the main thread: Google tuned attention on Ironwood TPUs, Meta optimized its ads inference fleet and Netflix described one serving platform for classical ML and LLMs. Agents showed up too, from Slack's Speck coding agent to Pinterest's internal data science agent, alongside Cloudflare scaling Git to 40 million repos and Shopify rewriting its storefront renderer in Rust."},
 {week:"2026-12-06",text:"The week was about running AI at a sensible cost and proving it works. Pinterest explained how it budgets AI tool spend per engineer, Airbnb shared how it evaluates coding models, and Meta wrote about long user histories in ads ranking and about AI-assisted cryptanalysis. Peak-season reliability was the other thread, with Shopify inside its Black Friday war room and Uber testing failover in production. Databricks, Stripe and Netflix rounded it out with posts on fair admission control, a global money platform and AI-upscaled HDR video."},
 ];
+/* audio edition: the Spotify show. A day can add audio:"https://open.spotify.com/episode/..." for its own episode (optional). */
+const AUDIO={show:"https://open.spotify.com/show/2raOHuM6mgo7OEhEf3WhDP"};
 const TOPICS=["AI and ML","Infrastructure","Distributed systems","Data","Databases","Reliability","Security","Frontend","Mobile","Developer tools"];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>/^https:\/\//.test(String(u))?esc(u):'#';
@@ -248,10 +254,11 @@ const parse=d=>{const [y,m,dd]=String(d).split('-').map(Number);return new Date(
 const fmtLong=d=>parse(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 const fmtShort=d=>parse(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'other';
+const spot=u=>{const m=/^https:\/\/open\.spotify\.com\/(show|episode)\/([A-Za-z0-9]{10,40})(?:[?#].*)?$/.exec(String(u||''));return m?{type:m[1],id:m[2],url:`https://open.spotify.com/${m[1]}/${m[2]}`,embed:`https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator`}:null};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* data */
-const byDate={},picks={};
-for(const d of DAYS){if(!d||typeof d.date!=='string')continue;(byDate[d.date]??=[]).push(...(Array.isArray(d.items)?d.items:[]));if(d.pick&&d.pick.url&&!picks[d.date])picks[d.date]=d.pick}
+const byDate={},picks={},audioBy={};
+for(const d of DAYS){if(!d||typeof d.date!=='string')continue;(byDate[d.date]??=[]).push(...(Array.isArray(d.items)?d.items:[]));if(d.pick&&d.pick.url&&!picks[d.date])picks[d.date]=d.pick;const a=spot(d.audio);if(a&&a.type==='episode'&&!audioBy[d.date])audioBy[d.date]=a}
 const dates=Object.keys(byDate).sort().reverse();
 const seen=new Set(),all=[];
 for(const date of dates)for(const i of byDate[date]){if(!i||!i.url||seen.has(i.url))continue;seen.add(i.url);all.push({...i,date})}
@@ -279,6 +286,9 @@ const inTopic=t=>all.map((i,k)=>k).filter(k=>(all[k].topic||'')===t);
 /* lead: pick of the day from the newest edition, else its first story */
 let leadK=-1,why='',isPick=false;
 if(dates.length){const p=picks[dates[0]];if(p&&idxOf.has(p.url)){leadK=idxOf.get(p.url);why=String(p.why||'');isPick=true}else{leadK=0;why=String(all[0].note||'')}}
+/* audio box: this edition's episode if the day has one, else the whole show */
+const audioBox=()=>{const ep=audioBy[edition],sh=spot(AUDIO.show),a=ep||sh;if(!a)return '';
+ return `<section class="box audio" id="audio"><h3>Listen</h3><p>${ep?'Hear this edition read aloud.':'The audio edition, on Spotify.'}</p><iframe src="${esc(a.embed)}" title="${ep?'Audio for this edition':'Audio edition'} on Spotify" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe><p class="small"><a href="${esc(a.url)}" target="_blank" rel="noopener">Open in Spotify</a>${ep&&sh?` · <a href="${esc(sh.url)}" target="_blank" rel="noopener">All episodes</a>`:''}</p></section>`};
 /* weekly roundup */
 const weekly=()=>{const w=WEEKLY.filter(x=>x&&x.week&&x.text).sort((a,b)=>String(b.week).localeCompare(String(a.week)))[0];
  if(w&&edition&&(parse(edition)-parse(w.week))/864e5<=13)return `<p class="small">Week ending ${esc(fmtLong(w.week))}</p><p>${esc(w.text)}</p>`;
@@ -303,7 +313,7 @@ const front=()=>{if(!all.length)return `<header class="mast"><h1 class="title">D
 <div class="fgrid"><article class="lead${r?' isread':''} st" data-i="${leadK}"><p class="kick">${isPick?'Pick of the day':'Lead story'} · ${esc(L0.co)}${L0.topic?' · '+esc(L0.topic):''}</p>
 <h2><a href="${safe(L0.url)}" target="_blank" rel="noopener" data-open="${leadK}">${esc(L0.title)}</a></h2>
 <p class="meta">${esc(fmtLong(L0.date))}${t?' · '+esc(t):''}</p>${why?`<p class="why">${esc(why)}</p>`:''}${acts(leadK)}</article>
-<aside class="side"><section class="box"><h3>The week in review</h3>${weekly()}</section>
+<aside class="side">${audioBox()}<section class="box"><h3>The week in review</h3>${weekly()}</section>
 <section class="box"><h3>Surprise me</h3><p>Open a strong post from the archive, picked at random. Unread ones come first.</p><button type="button" class="btn" id="surp">Surprise me</button><div id="surpOut" aria-live="polite"></div></section>
 <section class="box"><h3>Your reading</h3><p id="stats"></p><button type="button" class="btn ghost" data-go="${pages.length-1}" data-show="saved">See saved stories</button></section></aside></div>
 <h2 class="rh">Latest headlines</h2><div class="colwrap"><div class="cols">${latest.map(k=>story(k,{topic:1})).join('')}</div></div>
@@ -326,7 +336,7 @@ const renderArc=()=>{const t=q.value.trim().toLowerCase(),c=fco.value,tp=ftp.val
  const ks=all.map((i,k)=>k).filter(k=>{const i=all[k];return (!c||i.co===c)&&(!tp||(i.topic||'')===tp)&&(!t||[i.co,i.title,i.note,i.topic].join(' ').toLowerCase().includes(t))&&(!sh||(sh==='saved'?!!st.saved[i.url]:sh==='read'?!!st.read[i.url]:!st.read[i.url]))});
  acount.textContent=`${ks.length} of ${all.length} stories`;
  if(!ks.length){arc.innerHTML=`<p class="empty">${sh==='saved'?'Nothing saved yet. Tap Save under any story to keep it here.':'No stories match.'}</p>`;return}
- let out='',last='';for(const k of ks){if(all[k].date!==last){last=all[k].date;out+=`<h4>${esc(fmtLong(last))}</h4>`}out+=story(k,{topic:1})}arc.innerHTML=out};
+ let out='',last='';for(const k of ks){if(all[k].date!==last){last=all[k].date;out+=`<h4>${esc(fmtLong(last))}${audioBy[last]?`<a href="${esc(audioBy[last].url)}" target="_blank" rel="noopener">Listen</a>`:''}</h4>`}out+=story(k,{topic:1})}arc.innerHTML=out};
 [q].forEach(e=>e.addEventListener('input',renderArc));[fco,ftp,fsh].forEach(e=>e.addEventListener('change',renderArc));renderArc();
 /* state sync */
 const sync=()=>{document.querySelectorAll('[data-i]').forEach(el=>{const i=all[el.dataset.i];if(!i)return;const s=!!st.saved[i.url],r=!!st.read[i.url];el.classList.toggle('isread',r);
@@ -355,6 +365,8 @@ const turn=()=>{tick=false;const c=book.scrollLeft/W();
 book.addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(turn)}},{passive:true});
 prev.addEventListener('click',()=>go(cur-1));next.addEventListener('click',()=>go(cur+1));ear.addEventListener('click',()=>go(cur+1));
 jump.addEventListener('change',()=>go(Number(jump.value)));
+const lsn=document.getElementById('listen'),abox=document.getElementById('audio');
+if(!abox)lsn.hidden=true;else lsn.addEventListener('click',()=>{go(0);setTimeout(()=>{abox.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});const f=abox.querySelector('iframe');if(f)f.focus()},reduce?0:450)});
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){const el=b.closest('[data-i]'),i=el&&all[el.dataset.i];if(!i)return;const m=st[b.dataset.act];if(m[i.url])delete m[i.url];else m[i.url]=Date.now();persist();sync();return}
  const a=e.target.closest('a[data-open]');if(a){const i=all[a.dataset.open];if(i&&!st.read[i.url]){st.read[i.url]=Date.now();persist();sync()}return}
