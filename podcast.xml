@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+  xmlns:atom="http://www.w3.org/2005/Atom"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Weekly Engineering Reads</title>
+    <link>https://sneh-joshi.github.io/daily-engineering-reads/</link>
+    <atom:link href="https://sneh-joshi.github.io/daily-engineering-reads/podcast.xml" rel="self" type="application/rss+xml"/>
+    <description>A weekly 30-minute conversation for engineers and developers on the best new engineering blogs, leaning AI, agents and infrastructure, from Daily Engineering Reads.</description>
+    <language>en-us</language>
+    <copyright>Daily Engineering Reads</copyright>
+    <itunes:author>Daily Engineering Reads</itunes:author>
+    <itunes:owner>
+      <itunes:name>Daily Engineering Reads</itunes:name>
+      <itunes:email>Snehal.adit@gmail.com</itunes:email>
+    </itunes:owner>
+    <itunes:image href="https://sneh-joshi.github.io/daily-engineering-reads/podcast-cover.jpg"/>
+    <itunes:category text="Technology"/>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Agents Learn to Optimize Themselves</title>
+      <description>Episode 1 of Weekly Engineering Reads, for engineers and developers. Alex and Jordan cover Dec 17-23, 2026 posts from Daily Engineering Reads: Cloudflare TEPD disaggregation, Datadog BitsEvolve agent-optimized inference, Google disaggregated MoE serving on Ironwood TPU, Dropbox MCP file uploads, Databricks SLAyer reliability factory, Cloudflare global rate limiting, Discord tiered load shedding, and Meta accelerating post-quantum cryptography. Source list: https://sneh-joshi.github.io/daily-engineering-reads/#front</description>
+      <pubDate>Wed, 30 Dec 2026 17:58:34 +0000</pubDate>
+      <enclosure url="https://muse.ai/podcasts/media/1279066231959477/fea69dd8-f5d4-4620-8bca-0c6b44112862/ep-2d64a024-eb09-4d3a-b74e-bbc71bafdcb7.mp3" length="15489956" type="audio/mpeg"/>
+      <guid isPermaLink="false">agents-learn-to-optimize-themselves-2026-12-30</guid>
+      <itunes:duration>1933</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:episodeType>full</itunes:episodeType>
+    </item>
+  </channel>
+</rss>
